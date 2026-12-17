@@ -1,6 +1,7 @@
 import { createClock, PERIOD_S, decryptTimelocked, decryptTimelockedBytes, importKey, decryptFile } from "./lock.js";
 import { celebrate, tickKnown, initGlobe } from "./scene.js";
 import { buildLetter } from "./letter.js";
+import { setupVideos } from "./media.js";
 
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, "0");
@@ -103,7 +104,7 @@ async function openVault() {
     else e.target.querySelectorAll("video").forEach(v => v.pause());
   }), { threshold: .15 });
   main.querySelectorAll(".rv").forEach(el => reveal.observe(el));
-  main.querySelectorAll("video").forEach(v => v.addEventListener("click", () => { v.muted = !v.muted; }));
+  setupVideos(main);
 
   buildLetter(content, celebrate);
   tickKnown(); setInterval(tickKnown, 1000); initGlobe();
