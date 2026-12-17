@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>For Julia</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d1f">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=DM+Sans:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="sky"></canvas><canvas id="fx"></canvas>
+<div id="ann" role="dialog" aria-live="polite" hidden></div>
+
+<div id="lock" class="screen">
+  <p class="sub" style="margin:0 0 1rem">Hey Julia, not yet ✨</p>
+  <h1>Something is waiting<br>for <em>your</em> midnight</h1>
+  <div class="cd">
+    <div><b id="d">--</b><span>days</span></div><div><b id="h">--</b><span>hours</span></div>
+    <div><b id="m">--</b><span>mins</span></div><div><b id="s">--</b><span>secs</span></div>
+  </div>
+  <p class="sub" style="margin-top:0">It opens when New Year’s Day arrives in Germany. The lock is cryptographic, so no clock tricks, no shortcuts.</p>
+  <div id="daycard" hidden></div><p id="past"></p>
+  <div class="clocks"><span>🇩🇪 Germany <b id="c1"></b></span><span>🇿🇦 Johannesburg <b id="c2"></b></span></div>
+  <p id="status" role="status"></p>
+  <button id="open" class="btn hide">Open it, Julia</button>
+</div>
+
+<main id="main" class="hide"></main>
+<noscript><p style="position:relative;z-index:2;text-align:center;padding:2rem">This page needs JavaScript.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

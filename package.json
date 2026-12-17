@@ -1,0 +1,21 @@
+{
+  "name": "julia-new-year",
+  "version": "1.0.0",
+  "description": "Time-locked New Year page. Content is sealed with drand timelock encryption.",
+  "scripts": {
+    "build": "esbuild src/app.js --bundle --minify --format=esm --target=es2020 --outfile=docs/app.js",
+    "seal": "node scripts/seal.mjs",
+    "release": "npm run build && npm run seal",
+    "test": "node --test",
+    "serve": "npx --yes http-server docs -p 8080 -c-1"
+  },
+  "dependencies": {
+    "tlock-js": "0.9.0",
+    "drand-client": "1.2.5"
+  },
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
