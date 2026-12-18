@@ -59,7 +59,6 @@ function render() {
   if (key === lastKey) return;   // touch the DOM only when something visibly changes
   lastKey = key;
   $("c1").textContent = fmtTZ("Europe/Berlin");
-  $("c2").textContent = fmtTZ("Africa/Johannesburg");
   if (ready) return;
   $("d").textContent = Math.floor(t / 86400);
   $("h").textContent = pad(Math.floor(t % 86400 / 3600));
