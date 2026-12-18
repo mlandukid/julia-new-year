@@ -3,12 +3,16 @@ const pad = n => String(n).padStart(2, "0");
 // Starry sky
 const sky = $("sky"), sx = sky.getContext("2d");
 let stars = [];
-function sizeCanvas(c) { c.width = innerWidth * devicePixelRatio; c.height = innerHeight * devicePixelRatio; }
+function sizeCanvas(c) { const d = Math.min(devicePixelRatio, 2); c.width = innerWidth * d; c.height = innerHeight * d; }
 function initSky() {
   sizeCanvas(sky);
-  stars = Array.from({ length: 140 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 1.6 + .3, p: Math.random() * 6.28, s: Math.random() * .02 + .005 }));
+  stars = Array.from({ length: innerWidth < 600 ? 70 : 140 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 1.6 + .3, p: Math.random() * 6.28, s: Math.random() * .02 + .005 }));
 }
-function drawSky() {
+let lastSky = 0;
+function drawSky(ts = 0) {
+  requestAnimationFrame(drawSky);
+  if (document.hidden || ts - lastSky < 33) return; // ~30fps is plenty for twinkling
+  lastSky = ts;
   sx.clearRect(0, 0, sky.width, sky.height);
   for (const s of stars) {
     s.p += s.s;
@@ -16,7 +20,6 @@ function drawSky() {
     sx.fillStyle = "#fff";
     sx.beginPath(); sx.arc(s.x * sky.width, s.y * sky.height, s.r * devicePixelRatio, 0, 6.28); sx.fill();
   }
-  requestAnimationFrame(drawSky);
 }
 addEventListener("resize", initSky);
 initSky(); drawSky();
@@ -117,7 +120,7 @@ export function initGlobe() {
         if (p[2] > 0) { on ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); on = true; } else on = false;
       }
       g.setLineDash(dash.map(x => x * devicePixelRatio)); g.strokeStyle = col; g.lineWidth = 2 * devicePixelRatio;
-      g.shadowColor = col; g.shadowBlur = 12 * devicePixelRatio; g.stroke(); g.shadowBlur = 0; g.setLineDash([]);
+      g.globalAlpha = .25; g.lineWidth = 7 * devicePixelRatio; g.stroke(); g.globalAlpha = 1; g.lineWidth = 2 * devicePixelRatio; g.stroke(); g.setLineDash([]);
       const q = P(arc(A, B, (ms % 3200) / 3200, .22));
       if (q[2] > 0) { g.fillStyle = "#fff"; g.beginPath(); g.arc(q[0], q[1], 3.5 * devicePixelRatio, 0, 6.28); g.fill(); }
     }
@@ -135,4 +138,3 @@ export function initGlobe() {
   }
   requestAnimationFrame(frame);
 }
-

@@ -16,7 +16,7 @@ async function boot() {
   manifest = await (await fetch("vault/manifest.json", { cache: "no-store" })).json();
   await poll();
   setInterval(poll, PERIOD_S * 1000);
-  setInterval(render, 250);
+  requestAnimationFrame(loop);
 }
 
 async function poll() {
@@ -51,17 +51,22 @@ function renderDays() {
   $("past").textContent = open.length > 1 ? "Earlier: " + open.slice(1).map(d => `${d.n} ${d.card.work}`).join(" · ") : "";
 }
 
+let lastKey = "";
 function render() {
+  if (!clock.ready) return;
+  const t = ready ? 0 : Math.ceil(clock.secondsUntil(manifest.unlockRound));
+  const key = t + "|" + new Date().getSeconds();
+  if (key === lastKey) return;   // touch the DOM only when something visibly changes
+  lastKey = key;
   $("c1").textContent = fmtTZ("Europe/Berlin");
   $("c2").textContent = fmtTZ("Africa/Johannesburg");
   if (ready) return;
-  if (!clock.ready) return;
-  const t = Math.floor(clock.secondsUntil(manifest.unlockRound));
   $("d").textContent = Math.floor(t / 86400);
   $("h").textContent = pad(Math.floor(t % 86400 / 3600));
   $("m").textContent = pad(Math.floor(t % 3600 / 60));
   $("s").textContent = pad(t % 60);
 }
+function loop() { render(); requestAnimationFrame(loop); }
 
 function readyToOpen() {
   document.querySelector("#lock h1").innerHTML = "It’s <em>time</em>";

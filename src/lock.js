@@ -21,18 +21,28 @@ export const fetchLatestRound = () => firstOk(async c => (await c.latest()).roun
 export const decryptTimelocked = async ct => (await firstOk(c => timelockDecrypt(ct, beaconOnly(c)))).toString("utf8");
 export const decryptTimelockedBytes = ct => firstOk(c => timelockDecrypt(ct, beaconOnly(c)));
 
-// A clock driven by drand rounds. secondsUntil() interpolates between polls.
+// A smooth clock driven by drand. Each beacon we see proves drand time is at least that
+// round's start, so every poll gives a lower bound on (drand time - performance.now()).
+// We keep the best (largest) bound. The countdown then runs on performance.now() and
+// never jumps when a poll comes back. Unlocking still needs the real published beacon.
+const GENESIS = defaultChainInfo.genesis_time;
+const roundStartMs = r => (GENESIS + (r - 1) * PERIOD) * 1000;
 export function createClock() {
-  let base = null;
+  let latest = 0, offset = -Infinity;
   return {
-    async sync() { base = { round: await fetchLatestRound(), at: performance.now() }; return base.round; },
-    get round() { return base ? base.round : 0; },
-    get ready() { return base !== null; },
-    secondsUntil(round) {
-      if (!base) return Infinity;
-      return Math.max(0, (round - base.round) * PERIOD - (performance.now() - base.at) / 1000);
+    async sync() {
+      const r = await fetchLatestRound(), seen = performance.now();
+      latest = Math.max(latest, r);
+      offset = Math.max(offset, roundStartMs(r) - seen);
+      return latest;
     },
-    reached(round) { return base !== null && base.round >= round; }
+    get round() { return latest; },
+    get ready() { return latest > 0; },
+    secondsUntil(round) {
+      if (!this.ready) return Infinity;
+      return Math.max(0, (roundStartMs(round) - (performance.now() + offset)) / 1000);
+    },
+    reached(round) { return latest >= round; }
   };
 }
 
